@@ -318,3 +318,21 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 ## Support
 
 For issues and questions, please open an issue on the GitHub repository.
+
+### Verified domain connections
+
+The authenticated `POST /api/connections/inspect` accepts a normalized ASCII
+`domain`, a stable per-attempt UUID `connection_id` and an optional TXT
+`challenge`. It reads DNS even before a route exists. Set VALID_CNAMES and
+VALID_IPS to comma-separated public targets. The first CNAME and public IPv4
+are the preferred new targets. Include every permitted A/AAAA address, even
+behind CNAMEs. Reported addresses for TLS probes are restricted to this list.
+
+`POST /api/connections/provision` accepts the same payload plus a server-selected
+`template`. It rechecks DNS and the TXT value on `_loyalhub.<domain>` before
+creating a route. Check dns_ok, verified and route=owned, not just HTTP status.
+Existing unrelated files remain untouched. `POST /api/connections/release`
+takes domain and connection_id and only removes that attempt's configuration.
+Use a shared writable POSIX config directory supporting hard links and flock.
+Managed routes are excluded from legacy regeneration. Deploy the new API
+before enabling the integration. No certificate readiness is implied by provision.

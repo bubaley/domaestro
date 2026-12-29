@@ -8,7 +8,7 @@ from app.schemas.domain import (
     RegenerateResponse,
     RegenerateResult,
 )
-from app.services.configs_manager import ConfigsManager
+from app.services.configs_manager import MARKER, ConfigsManager
 from app.services.template_service import TemplateService
 from app.utils.dns import check_cname_a_record
 from app.utils.traefik import (
@@ -96,6 +96,9 @@ def regenerate_configs(request: RegenerateRequest) -> RegenerateResponse:
         try:
             # Read config content
             config_content = configs_manager.read_file(config_file)
+
+            if any(line.startswith(MARKER) for line in config_content.splitlines()):
+                continue
 
             # Extract template name from first line
             config_template = extract_template_name_from_config(config_content)
